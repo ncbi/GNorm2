@@ -6,6 +6,7 @@ GNorm2 is a gene name recognition and normalization tool with optimized function
 - [Dependency package](#package)
 - [Introduction of folders](#intro)
 - [Running GNorm2](#pipeline)
+- [Refreshing renamed gene symbols](#refresh)
 
 ## Dependency package
 <a name="package"></a>
@@ -81,6 +82,21 @@ Please download the example files ([Example](https://www.ncbi.nlm.nih.gov/CBBres
 Run Example:
 
     $ ./GNorm2.sh input output
+
+## Refreshing renamed gene symbols
+<a name="refresh"></a>
+Genes renamed since the dictionary was built may not be linked to a gene ID under their current symbols. *update_renamed_genes.py* adds the current NCBI Gene symbols to a copy of the dictionary files:
+
+    $ curl -O https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Homo_sapiens.gene_info.gz
+    $ python update_renamed_genes.py --dictionary Dictionary --gene-info Homo_sapiens.gene_info.gz --output Dictionary.updated
+
+Check *renamed_genes.9606.tsv* in the output folder, which lists every symbol added, skipped, or left for review. To use the result, back up *PT_Gene.txt* and *PT_Gene.9606.txt* in the Dictionary folder and replace them with the updated files. Add --dry-run to write the report only.
+
+The script has been tested on human genes. Use --tax-id and the matching gene_info file for another species that has a *PT_Gene.[taxonomy ID].txt* file. Genes created since the dictionary was built are not added.
+
+To run the tests:
+
+    $ python -m unittest test_update_renamed_genes
 
 ## Acknowledgments
 This research was supported by the Intramural Research Program of the National Library of Medicine (NLM), National Institutes of Health.
